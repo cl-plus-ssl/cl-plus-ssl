@@ -27,7 +27,7 @@ case $LISP in
     clisp)
         $LISP -i ~/quicklisp/setup.lisp -x "$MAIN";;
     abcl)
-        $LISP --eval '(require :abcl-contrib)' --eval "$MAIN";;
+        $LISP -J--add-opens=java.base/java.io=ALL-UNNAMED -J--add-opens=java.base/sun.nio.ch=ALL-UNNAMED -J--add-opens=java.base/java.net=ALL-UNNAMED --eval '(require :abcl-contrib)' --eval "$MAIN";;
     *)
         $LISP --eval "$MAIN";;
 esac
