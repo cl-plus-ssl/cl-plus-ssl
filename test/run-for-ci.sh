@@ -27,7 +27,7 @@ case $LISP in
     clisp)
         $LISP -i ~/quicklisp/setup.lisp -x "$MAIN";;
     abcl)
-        export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS-} --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED"
+        export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS-} --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED"
         $LISP --eval '(require :abcl-contrib)' --eval "$MAIN"
         ;;
     *)
