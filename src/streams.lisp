@@ -687,7 +687,17 @@ passed to MAKE-SSL-CLIENT-STREAM and MAKE-SSL-SERVER-STREAM."))
                                  "java.specification.version")))))
           (let ((input-stream (java:jcall "getWrappedInputStream"  ;; TODO: define this as a constant
                                           (two-way-stream-input-stream stream))))
-            (or ;; starting from openjdk 14, according to Mark Evenson
+            (or
+                ;; In theory this works from JDK 17 to the current JDK 27,
+                ;; the object composition is Socket$SocketInputStream -> NioSocketImpl$1 -> NioSocketImpl -> FileDescriptor -> fd
+                ;; Tested on:
+                ;; - Java 21.0.13 Debian
+                ;;   OpenJDK 64-Bit Server VM
+                ;;   (Printed by ABCL startup in GitHub Actions Linux VM
+                ;;   running Docker image clfoundation/cl-devel:be0c5c56)
+                (saving-error (get-java-fields input-stream
+                                               '("in" "in" "this$0" "fd" "fd")))
+                ;; starting from openjdk 14, according to Mark Evenson
                 ;; in https://github.com/cl-plus-ssl/cl-plus-ssl/pull/103
                 (saving-error (get-java-fields input-stream
                                                '("in" "this$0" "sc" "fd" "fd")))
