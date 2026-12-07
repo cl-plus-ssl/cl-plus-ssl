@@ -20,6 +20,18 @@ fi
 
 echo M2_HOME=$M2_HOME
 
+# Old openssl libraries (up to 1.1.0j in our testing) have the
+# "excecutable stack" flag, despite they don't actually put any
+# executable code on the stack.
+# Modern Linux fails to load such a library unless the main
+# process has excecutable stack (which is disabled by default).
+# The env variable below forces executable stack for process.
+case "$OPENSSL" in
+    openssl-0*|openssl-1*)
+        export GLIBC_TUNABLES=glibc.rtld.execstack=2
+        ;;
+esac
+
 MAIN='(handler-case (load "run-for-ci.lisp") (serious-condition (c) (format t "~A: ~A~%" (type-of c) c) (asdf/driver:print-backtrace :condition c :count 9999) (uiop:quit 1)))'
 
 #~/unpacked/ccl-1.11/lx86cl64 --load run-for-ci.lisp
