@@ -8,10 +8,10 @@ cd "$(dirname "$0")"
 mkdir src || true
 cd src
 
-VERSIONS="$1"
+VERSIONS="${1-}"
 if [ -z "$VERSIONS" ]
 then
-  VERSIONS="openssl-0.9.8zh openssl-1.0.0s openssl-1.0.2q openssl-1.1.0j openssl-1.1.1p openssl-3.0.4 libressl-2.2.7 libressl-2.5.5 libressl-2.6.5 libressl-2.8.3 libressl-3.0.1 libressl-3.5.3"
+  VERSIONS="openssl-0.9.8zh openssl-1.0.0s openssl-1.0.2q openssl-1.1.0j openssl-1.1.1p openssl-3.0.4 openssl-3.0.22 openssl-3.5.10 openssl-4.0.4 openssl-4.1.1 libressl-2.2.7 libressl-2.5.5 libressl-2.6.5 libressl-2.8.3 libressl-3.0.1 libressl-3.5.3 libressl-3.9.2 libressl-4.3.5 libressl-4.4.1"
 fi
 
 downloadUrl() {
@@ -19,6 +19,8 @@ downloadUrl() {
   case $version in
       libressl*)
           echo "https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/${version}.tar.gz";;
+      openssl-4*)
+          echo "https://github.com/openssl/openssl/releases/download/${version}/${version}.tar.gz";;
       openssl-1.0.2q|openssl-1.1.0j|openssl-1.1.1*|openssl-3*)
           echo "https://www.openssl.org/source/${version}.tar.gz";;
       openssl-1.0.0s)
