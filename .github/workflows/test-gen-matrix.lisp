@@ -1,10 +1,12 @@
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; indent-tabs-mode: nil; coding: utf-8; show-trailing-whitespace: t -*-
+
 ;; TODO: enable CLISP after # https://github.com/cl-plus-ssl/cl-plus-ssl/issues/163 is fixed
 (flet ((format-test-step (lisp openssl lib-load-mode &optional other-vars)
          (format t "      - run: |~%")
          (format t "           ~@[~A ~]LISP=~A OPENSSL=~A BITS=64 LIB_LOAD_MODE=~A docker-home/cl-plus-ssl/.github/workflows/test.sh~%"
                  other-vars lisp openssl lib-load-mode)
-         ;; Is 2 mins enough?
-         (format t "        timeout-minutes: 2~%")
+         ;; Is 3 mins enough?
+         (format t "        timeout-minutes: 3~%")
          (format t "        if: success() || failure()~%")
          )
        (format-retrying-test-step (lisp openssl lib-load-mode &optional other-vars)
@@ -24,10 +26,11 @@
            (format t "        with:~%")
            (format t "          command: |~%")
            (format t "             ~A~%" cmd-line)
-           ;; Is 2 mins enough? Usually the first execution, which is the longest
+           ;; Is 3 mins enough? Usually the first execution, which is the longest
            ;; due to Quicklisp download of dependencies and compilation,
-           ;; takes around 55 sec.
-           (format t "          timeout_minutes: 2~%")
+           ;; takes around 55 sec (2022-09-17). But now, at 2026-12-06,
+           ;; we often see execution takes more than 2 minutes.
+           (format t "          timeout_minutes: 3~%")
            (format t "          max_attempts: 3~%")
            ;; don't hide timeouts
            (format t "          retry_on: error~%")
@@ -74,4 +77,3 @@
             ;;     after this cl-coveralls issue is fixed: https://github.com/fukamachi/cl-coveralls/issues/14
 
             ))))))
-
