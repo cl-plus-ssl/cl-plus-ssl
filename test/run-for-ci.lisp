@@ -72,7 +72,8 @@
                         openssl
                         bits
                         (if (and (string= "64" bits)
-                                 (search "openssl-3." openssl))
+                                 (or (search "openssl-3." openssl)
+                                     (search "openssl-4." openssl)))
                             "64"
                             ""))))
   (defparameter *libcrypto.so* (concatenate 'string  lib-dir "/libcrypto.so"))

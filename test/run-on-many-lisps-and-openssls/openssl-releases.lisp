@@ -10,7 +10,8 @@
                            openssl-release
                            bitness
                            (if (and (string= "64" bitness)
-                                    (search "openssl-3." openssl-release))
+                                    (or (search "openssl-3." openssl-release)
+                                        (search "openssl-4." openssl-release)))
                                "64"
                                "")
                            so-name)
