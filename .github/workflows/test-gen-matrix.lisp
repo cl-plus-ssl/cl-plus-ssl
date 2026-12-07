@@ -41,7 +41,6 @@
     (dolist (openssl '(
                        ;; newest releases
                        "openssl-3.0.22"
-                       "openssl-3.0.4"  ;; todo: remove
                        "openssl-1.1.1p"
                        "libressl-3.5.3"
 
