@@ -86,9 +86,10 @@ jobs:
         run: |
           docker run -u "$(id -u):$(id -g)" -i --mount type=bind,source=${{ github.workspace }}/docker-home,target=/home/cl/ clfoundation/cl-devel:be0c5c56 -q ccl --batch --load /home/cl/cl-plus-ssl/.github/workflows/api-doc.lisp
 
-      - name: Update quicklisp (needed for fixed "colorize" version)
-        run: |
-          docker run -u "$(id -u):$(id -g)" -i --mount type=bind,source=${{ github.workspace }}/docker-home,target=/home/cl/ clfoundation/cl-devel:be0c5c56 -q ccl --batch --eval '(ql-dist:install-dist "http://beta.quicklisp.org/dist/quicklisp/2023-02-15/distinfo.txt" :replace t :prompt nil)'
+      # only needed for the clfoundation/cl-devel:2022-02-09 codker image
+      #- name: Update quicklisp (needed for fixed "colorize" version)
+      #  run: |
+      #    docker run -u "$(id -u):$(id -g)" -i --mount type=bind,source=${{ github.workspace }}/docker-home,target=/home/cl/ clfoundation/cl-devel:be0c5c56 -q ccl --batch --eval '(ql-dist:install-dist "http://beta.quicklisp.org/dist/quicklisp/2023-02-15/distinfo.txt" :replace t :prompt nil)'
 
       - name: run browsable-colorize
         run: |
