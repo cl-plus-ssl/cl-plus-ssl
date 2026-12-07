@@ -27,7 +27,7 @@ docker run -e LISP -e LIB_LOAD_MODE -e OPENSSL -e BITS \
        -u "$(id -u):$(id -g)" \
        -i \
        --mount type=bind,source="$DOCKER_HOME",target=/home/cl/ \
-       clfoundation/cl-devel:latest \
+       clfoundation/cl-devel:be0c5c56 \
        -q /home/cl/cl-plus-ssl/test/run-for-ci.sh
 
 RESULT=$?
