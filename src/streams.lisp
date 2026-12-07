@@ -659,13 +659,33 @@ passed to MAKE-SSL-CLIENT-STREAM and MAKE-SSL-SERVER-STREAM."))
   (require :abcl-contrib)
   (require :jss)
 
-  ;;; N.b. Getting the file descriptor from a socket is not supported
-  ;;; by any published JVM API, so every JVM implementation may behave
-  ;;; somewhat differently.  By using the ability of
+  ;;; N.B. Getting the file descriptor from a socket is not supported
+  ;;; by any published JVM API. By using the ability of
   ;;; jss:get-java-fields to access private fields, it is usually
-  ;;; possible to "find" an access path to read the underlying integer
-  ;;; value of the file decriptor, which is all we need to pass to
-  ;;; SSL.
+  ;;; possible to find an access path to read the underlying
+  ;;; integer value of the file decriptor.
+  ;;;
+  ;;; On different Java versions the stream object composition
+  ;;; is different, therefoe the implementation tries several
+  ;;; pathes.
+  ;;;
+  ;;; Since Java 16, accessing private fields requires opening
+  ;;; access to module internals with the Java command-line parameter
+  ;;; --add-opens. It may be conveniently specified before starting
+  ;;; ABCL by exporting the JDK_JAVA_OPTIONS environment variable.
+  ;;; See the warning messaage in the code below for an
+  ;;; JDK_JAVA_OPTIONS example that inclues all the packages whose
+  ;;; private fields the implementation may try.
+  ;;;
+  ;;; Instead of maintaining the below implementation, in the future
+  ;;; we may switch to the ABCL contrib module ABCL-INTROSPECT.
+  ;;; Loading this contrib adds the function EXT:STREAM-UNIX-FD which
+  ;;; returns the integer of the underlying file descriptor from
+  ;;; a socket stream reference. (Since ABCL 1.8.0 released at
+  ;;; October 29, 2020). But using the EXT:STREAM-UNIX-FD
+  ;;; will still require the --add-opens on modern Java, because
+  ;;; it works the same way as our implementation - accesses
+  ;;; private fields via reflection.
   (defmethod stream-fd ((stream system::socket-stream))
     (let ((errors))
       (macrolet ((saving-error (&body body)
@@ -687,7 +707,17 @@ passed to MAKE-SSL-CLIENT-STREAM and MAKE-SSL-SERVER-STREAM."))
                                  "java.specification.version")))))
           (let ((input-stream (java:jcall "getWrappedInputStream"  ;; TODO: define this as a constant
                                           (two-way-stream-input-stream stream))))
-            (or ;; starting from openjdk 14, according to Mark Evenson
+            (or
+                ;; In theory this works from JDK 17 to the current (2026-12-06) JDK 27.
+                ;; The object composition is Socket$SocketInputStream -> NioSocketImpl$1 -> NioSocketImpl -> FileDescriptor -> fd
+                ;; Tested on:
+                ;; - Java 21.0.13 Debian
+                ;;   OpenJDK 64-Bit Server VM
+                ;;   (Printed by ABCL startup in GitHub Actions Linux VM
+                ;;   running Docker image clfoundation/cl-devel:be0c5c56)
+                (saving-error (get-java-fields input-stream
+                                               '("in" "in" "this$0" "fd" "fd")))
+                ;; starting from openjdk 14, according to Mark Evenson
                 ;; in https://github.com/cl-plus-ssl/cl-plus-ssl/pull/103
                 (saving-error (get-java-fields input-stream
                                                '("in" "this$0" "sc" "fd" "fd")))
@@ -705,8 +735,11 @@ passed to MAKE-SSL-CLIENT-STREAM and MAKE-SSL-SERVER-STREAM."))
                                                '("in" "impl" "fd" "fd")))
                 (saving-error (get-java-fields input-stream
                                                '("in" "ch" "fdVal")))
-                (warn "cl+ssl:stream-fd: all approaches failed. stream: ~A, jvm-version: ~S, internal input-stream: ~A, errors:~%~{~A~^~%~}"
+                (warn "cl+ssl:stream-fd: all approaches failed. stream: ~A, jvm-version: ~S, internal input-stream: ~A, errors:~%~{~A~^~%~}~%~A~%~A"
                       stream
                       (ignore-errors (jvm-version))
                       input-stream
-                      (nreverse errors)))))))))
+                      (nreverse errors)
+                      "Have you forgotten to do the following before starting ABCL (required by Java 16 and later)?"
+                      "    export JDK_JAVA_OPTIONS=\"${JDK_JAVA_OPTIONS-} --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED\""
+                      ))))))))
