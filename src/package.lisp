@@ -102,7 +102,7 @@
    ;;; DEPRECATED.
 
    ;; Use the (MAKE-SSL-CLIENT-STREAM .. :VERIFY ?) to enable/disable verification.
-   ;; MAKE-CONTEXT also allows to enab/disable verification.
+   ;; MAKE-CONTEXT also allows to enable/disable verification.
    ssl-check-verify-p
    ))
 
