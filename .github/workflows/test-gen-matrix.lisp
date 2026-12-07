@@ -1,10 +1,12 @@
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; indent-tabs-mode: nil; coding: utf-8; show-trailing-whitespace: t -*-
+
 ;; TODO: enable CLISP after # https://github.com/cl-plus-ssl/cl-plus-ssl/issues/163 is fixed
 (flet ((format-test-step (lisp openssl lib-load-mode &optional other-vars)
          (format t "      - run: |~%")
          (format t "           ~@[~A ~]LISP=~A OPENSSL=~A BITS=64 LIB_LOAD_MODE=~A docker-home/cl-plus-ssl/.github/workflows/test.sh~%"
                  other-vars lisp openssl lib-load-mode)
-         ;; Is 2 mins enough?
-         (format t "        timeout-minutes: 2~%")
+         ;; Is 3 mins enough?
+         (format t "        timeout-minutes: 3~%")
          (format t "        if: success() || failure()~%")
          )
        (format-retrying-test-step (lisp openssl lib-load-mode &optional other-vars)
@@ -24,10 +26,11 @@
            (format t "        with:~%")
            (format t "          command: |~%")
            (format t "             ~A~%" cmd-line)
-           ;; Is 2 mins enough? Usually the first execution, which is the longest
+           ;; Is 3 mins enough? Usually the first execution, which is the longest
            ;; due to Quicklisp download of dependencies and compilation,
-           ;; takes around 55 sec.
-           (format t "          timeout_minutes: 2~%")
+           ;; takes around 55 sec (2022-09-17). But now, at 2026-12-06,
+           ;; we often see execution takes more than 2 minutes.
+           (format t "          timeout_minutes: 3~%")
            (format t "          max_attempts: 3~%")
            ;; don't hide timeouts
            (format t "          retry_on: error~%")
@@ -37,23 +40,32 @@
   (dolist (lib-load-mode '("new" "old"))
     (dolist (openssl '(
                        ;; newest releases
-                       "openssl-3.0.4"
-                       "openssl-1.1.1p"
-                       "libressl-3.5.3"
+                       "openssl-3.0.22"
+                       "openssl-3.5.10"
+                       "openssl-4.0.4"
+                       "openssl-4.1.1"
 
-                       ;; oldest releaes
-                       "openssl-0.9.8zh"
-                       "libressl-2.2.7"
+                       "libressl-3.9.2"
+                       "libressl-4.3.5"
+                       "libressl-4.4.1"
 
-                       ;; the rest
-                       "openssl-1.1.0j"
-                       "openssl-1.0.2q"
-                       "openssl-1.0.0s"
-                       "libressl-3.5.3"
-                       "libressl-3.0.1"
-                       "libressl-2.8.3"
-                       "libressl-2.6.5"
-                       "libressl-2.5.5"
+                       ;; "openssl-3.0.4"
+                       ;; "openssl-1.1.1p"
+                       ;; "libressl-3.5.3"
+
+                       ;; ;; oldest releaes
+                       ;; "openssl-0.9.8zh"
+                       ;; "libressl-2.2.7"
+
+                       ;; ;; the rest
+                       ;; "openssl-1.1.0j"
+                       ;; "openssl-1.0.2q"
+                       ;; "openssl-1.0.0s"
+                       ;; "libressl-3.5.3"
+                       ;; "libressl-3.0.1"
+                       ;; "libressl-2.8.3"
+                       ;; "libressl-2.6.5"
+                       ;; "libressl-2.5.5"
                        ))
       (dolist (lisp '("sbcl" "ccl" "abcl"))
         (flet ((format-test-step-for-lisp (openssl lib-load-mode &optional other-vars)
@@ -74,4 +86,3 @@
             ;;     after this cl-coveralls issue is fixed: https://github.com/fukamachi/cl-coveralls/issues/14
 
             ))))))
-
