@@ -13,24 +13,45 @@
 
 
 (defun test-connect (host &key (verify :required))
-  (let ((sock (usocket:socket-connect host 443
-                                      :element-type '(unsigned-byte 8))))
+  (let* ((ip-v4 (first (usocket:get-hosts-by-name host)))
+         (sock (usocket:socket-connect ip-v4 443
+                                       :element-type '(unsigned-byte 8))))
     (unwind-protect
          (cl+ssl:make-ssl-client-stream (usocket:socket-stream sock)
                                         :hostname host
                                         :verify verify)
       (usocket:socket-close sock))))
 
+
+(defconstant +ssl-ctrl-set-groups-list+ 92)
+
+(defun restrict-badssl-groups (ctx)
+  (cffi:with-foreign-string (c-groups "X25519:P-256")
+    (cl+ssl::ssl-ctx-ctrl ctx +ssl-ctrl-set-groups-list+ 0 c-groups)))
+
+(defun badssl-make-context (&rest args)
+  (let ((ctx (apply #'cl+ssl:make-context
+                    (append args
+                            ;; unless overriden in the ARGS,
+                            ;; the default no verify behaviour as
+                            ;; the cl+ssl global context has
+                            (list :verify-mode cl+ssl:+ssl-verify-none+)))))
+    (restrict-badssl-groups ctx)
+    ctx))
+
+
 (defmacro modal-test (name &body body)
-  "Defines two tests, with equal body, but first executed using file descriptor BIO,
-and the other executed with Lisp BIO."
   `(progn
      (test ,(read-from-string (format nil "~A.file-descriptor-bio" name))
        (let ((cl+ssl::*default-unwrap-stream-p* t))
-         ,@body))
+         (cl+ssl:with-global-context ((badssl-make-context)
+                                      :auto-free-p t)
+           ,@body)))
      (test ,(read-from-string (format nil "~A.lisp-bio" name))
        (let ((cl+ssl::*default-unwrap-stream-p* nil))
-         ,@body))))
+         (cl+ssl:with-global-context ((badssl-make-context)
+                                      :auto-free-p t)
+           ,@body)))))
 
 (modal-test wrong.host
   (signals error
@@ -61,7 +82,7 @@ and the other executed with Lisp BIO."
   ;; verification enabled by the SSL_VERIFY_PEER,
   ;; the error condition should include the
   ;; return value of SSL_get_verify_result.
-  (let* ((ctx (cl+ssl:make-context :verify-callback nil
+  (let* ((ctx (badssl-make-context :verify-callback nil
                                    :verify-mode cl+ssl::+ssl-verify-peer+))
          (condition (handler-case
                         (cl+ssl:with-global-context (ctx :auto-free-p t)
