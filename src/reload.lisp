@@ -88,7 +88,9 @@ sudo rm /usr/local/lib/libcrypto.dylib /usr/local/lib/libssl.dylib
 
 (unless cl+ssl/config::*libcrypto-override*
   (cffi:define-foreign-library libcrypto
-    (:windows (:or #+(and windows x86-64) "libcrypto-3-x64.dll"
+    (:windows (:or #+(and windows x86-64) "libcrypto-4-x64.dll"
+                   #+(and windows x86) "libcrypto-4.dll"
+                   #+(and windows x86-64) "libcrypto-3-x64.dll"
                    #+(and windows x86) "libcrypto-3.dll"
                    #+(and windows x86-64) "libcrypto-1_1-x64.dll"
                    #+(and windows x86) "libcrypto-1_1.dll"
@@ -149,7 +151,9 @@ sudo rm /usr/local/lib/libcrypto.dylib /usr/local/lib/libssl.dylib
 
 (unless cl+ssl/config::*libssl-override*
   (cffi:define-foreign-library libssl
-    (:windows (:or #+(and windows x86-64) "libssl-3-x64.dll"
+    (:windows (:or #+(and windows x86-64) "libssl-4-x64.dll"
+                   #+(and windows x86) "libssl-4.dll"
+                   #+(and windows x86-64) "libssl-3-x64.dll"
                    #+(and windows x86) "libssl-3.dll"
                    #+(and windows x86-64) "libssl-1_1-x64.dll"
                    #+(and windows x86) "libssl-1_1.dll"
