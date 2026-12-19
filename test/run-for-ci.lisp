@@ -113,7 +113,9 @@
 (cl+ssl:ensure-initialized) ; needed to set the *ssl-global-context*
 (cl+ssl::ssl-ctx-set-verify-location cl+ssl::*ssl-global-context* "/etc/ssl/certs/")
 
-(let ((results
+(let ((5am:*on-error* :backtrace)
+      (5am:*on-failure* :backtrace)
+      (results
         #+ sbcl
         (coveralls:with-coveralls (:exclude "test")
           (5am:run :cl+ssl))
