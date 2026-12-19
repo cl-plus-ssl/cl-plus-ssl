@@ -23,7 +23,7 @@ ASN1 string validation references:
     (setf (aref vector i) (cffi:mem-aref src-ptr :unsigned-char i))))
 
 (defun asn1-string-bytes-vector (asn1-string)
-  (let* ((data (asn1-string-data asn1-string))
+  (let* ((data (compat-asn1-string-data asn1-string))
          (length (asn1-string-length asn1-string))
          (vector (cffi:make-shareable-byte-vector length)))
     (copy-bytes-to-lisp-vector data vector length)
@@ -91,7 +91,7 @@ ASN1 string validation references:
         (error 'invalid-asn1-string :type '+v-asn1-printablestring+))))
 
 (defmethod decode-asn1-string (asn1-string (type (eql +v-asn1-utf8string+)))
-  (let* ((data (asn1-string-data asn1-string))
+  (let* ((data (compat-asn1-string-data asn1-string))
          (length (asn1-string-length asn1-string)))
     (cffi:foreign-string-to-lisp data :count length :encoding :utf-8)))
 
@@ -101,7 +101,10 @@ ASN1 string validation references:
       ;; fail: Illegal :UTF-32 character starting at position 48...
       ;; when (length bytes) is 48...
       ;; so I'm passing :count explicitly
-      (or (ignore-errors (cffi:foreign-string-to-lisp (asn1-string-data asn1-string) :count (asn1-string-length asn1-string) :encoding :utf-32))
+      (or (ignore-errors
+           (cffi:foreign-string-to-lisp (compat-asn1-string-data asn1-string)
+                                        :count (asn1-string-length asn1-string)
+                                        :encoding :utf-32))
           (error 'invalid-asn1-string :type '+v-asn1-universalstring+))
       (error 'invalid-asn1-string :type '+v-asn1-universalstring+)))
 
@@ -128,7 +131,10 @@ ASN1 string validation references:
 
 (defmethod decode-asn1-string (asn1-string (type (eql +v-asn1-bmpstring+)))
   (if (= 0 (mod (asn1-string-length asn1-string) 2))
-      (or (ignore-errors (cffi:foreign-string-to-lisp (asn1-string-data asn1-string) :count (asn1-string-length asn1-string) :encoding :utf-16/be))
+      (or (ignore-errors
+           (cffi:foreign-string-to-lisp (compat-asn1-string-data asn1-string)
+                                        :count (asn1-string-length asn1-string)
+                                        :encoding :utf-16/be))
           (error 'invalid-asn1-string :type '+v-asn1-bmpstring+))
       (error 'invalid-asn1-string :type '+v-asn1-bmpstring+)))
 

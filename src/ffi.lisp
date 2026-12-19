@@ -888,7 +888,7 @@ Note: the _really_ old formats (<= 0.9.4) are not supported."
     :void
   (general-names :pointer))
 
-(define-crypto-function-ex (:vanished "4.0.0") ("ASN1_STRING_data" asn1-string-data-legacy)
+(define-crypto-function-ex (:vanished "4.0.0") ("ASN1_STRING_data" asn1-string-data)
     :pointer
   (asn1-string :pointer))
 
@@ -896,11 +896,11 @@ Note: the _really_ old formats (<= 0.9.4) are not supported."
     :pointer
   (asn1-string :pointer))
 
-(defun asn1-string-data (asn1-string)
+(defun compat-asn1-string-data (asn1-string)
   (if (and (not (libresslp))
            (openssl-is-at-least 1 1))
       (asn1-string-get0-data asn1-string)
-      (asn1-string-data-legacy asn1-string)))
+      (asn1-string-data asn1-string)))
 
 (define-crypto-function ("ASN1_STRING_length" asn1-string-length)
     :int
