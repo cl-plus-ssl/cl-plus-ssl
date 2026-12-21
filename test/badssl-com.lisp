@@ -46,15 +46,21 @@ is not supported by the old versions."
     (restrict-badssl-groups ctx)
     ctx))
 
+(defmacro badssl-test (name &body body)
+  `(test ,name
+     (if (not (uiop:getenv "TEST_BADSSL"))
+         (skip "Skipping badssl.com tests because the server often causes test timeouts. Set environment variable TEST_BADSSL to enable it.")
+         (progn
+           ,@body))))
 
 (defmacro modal-test (name &body body)
   `(progn
-     (test ,(read-from-string (format nil "~A.file-descriptor-bio" name))
+     (badssl-test ,(read-from-string (format nil "~A.file-descriptor-bio" name))
        (let ((cl+ssl::*default-unwrap-stream-p* t))
          (cl+ssl:with-global-context ((badssl-make-context)
                                       :auto-free-p t)
            ,@body)))
-     (test ,(read-from-string (format nil "~A.lisp-bio" name))
+     (badssl-test ,(read-from-string (format nil "~A.lisp-bio" name))
        (let ((cl+ssl::*default-unwrap-stream-p* nil))
          (cl+ssl:with-global-context ((badssl-make-context)
                                       :auto-free-p t)
