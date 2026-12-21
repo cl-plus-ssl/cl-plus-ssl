@@ -26,6 +26,13 @@
 (defconstant +ssl-ctrl-set-groups-list+ 92)
 
 (defun restrict-badssl-groups (ctx)
+  "The https://badssl.com/ servers run on an old stack and
+when nodern OpenSSL version (sinse 3.5) sends too big ClientHello message,
+badssl.com sometimes just terminates the TCP connection. In order
+to reduce the ClientHello size, lets list a limited set of key exchange
+mechanisms (so called 'groups'). Note, on old OpenSSL this call
+is just ignored, because +ssl-ctrl-set-groups-list+ control code
+is not supported by the old versions."
   (cffi:with-foreign-string (c-groups "X25519:P-256")
     (cl+ssl::ssl-ctx-ctrl ctx +ssl-ctrl-set-groups-list+ 0 c-groups)))
 
