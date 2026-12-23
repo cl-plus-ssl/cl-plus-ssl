@@ -88,12 +88,17 @@ sudo rm /usr/local/lib/libcrypto.dylib /usr/local/lib/libssl.dylib
 
 (unless cl+ssl/config::*libcrypto-override*
   (cffi:define-foreign-library libcrypto
-    (:windows (:or #+(and windows x86-64) "libcrypto-4-x64.dll"
-                   #+(and windows x86) "libcrypto-4.dll"
+    (:windows (:or ;; On Windows the -x64 suffix marks x86-64 specifically.
+                   ;; On other platforms, be it x86 (32 bit) or arm,
+                   ;; both 64 and 32 bit, install the plain name.
+                   ;; MSYS2 also follows this. Its ucrt64 and mingw64 trees
+                   ;; carry libcrypto-3.dll. Its clangarm64 tree carries
+                   #+(and windows x86-64) "libcrypto-4-x64.dll"
+                   "libcrypto-4.dll"
                    #+(and windows x86-64) "libcrypto-3-x64.dll"
-                   #+(and windows x86) "libcrypto-3.dll"
+                   "libcrypto-3.dll"
                    #+(and windows x86-64) "libcrypto-1_1-x64.dll"
-                   #+(and windows x86) "libcrypto-1_1.dll"
+                   "libcrypto-1_1.dll"
                    "libeay32.dll"))
     ;; Unlike some other systems, OpenBSD linker,
     ;; when passed library name without versions at the end,
@@ -149,17 +154,19 @@ sudo rm /usr/local/lib/libcrypto.dylib /usr/local/lib/libssl.dylib
                                     "libcrypto.so"))
     (:cygwin (:or "cygcrypto-1.1.dll" "cygcrypto-1.0.0.dll"))))
 
+
+
 (unless cl+ssl/config::*libssl-override*
   (cffi:define-foreign-library libssl
-    (:windows (:or #+(and windows x86-64) "libssl-4-x64.dll"
-                   #+(and windows x86) "libssl-4.dll"
+    (:windows (:or ;; See the Windows comment for librypto above.
+                   #+(and windows x86-64) "libssl-4-x64.dll"
+                   "libssl-4.dll"
                    #+(and windows x86-64) "libssl-3-x64.dll"
-                   #+(and windows x86) "libssl-3.dll"
+                   "libssl-3.dll"
                    #+(and windows x86-64) "libssl-1_1-x64.dll"
-                   #+(and windows x86) "libssl-1_1.dll"
+                   "libssl-1_1.dll"
                    "libssl32.dll"
                    "ssleay32.dll"))
-
     ((:and :darwin :cl+ssl-macports-found) "/opt/local/lib/libssl.dylib")
     ((:and :darwin :cl+ssl-fink-found) "/sw/lib/libssl.dylib")
     ((:and :darwin :x86-64 :cl+ssl-homebrew-found) "/usr/local/opt/openssl/lib/libssl.dylib")
