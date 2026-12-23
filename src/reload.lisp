@@ -93,11 +93,11 @@ sudo rm /usr/local/lib/libcrypto.dylib /usr/local/lib/libssl.dylib
                    ;; both 64 and 32 bit, install the plain name.
                    ;; MSYS2 also follows this. Its ucrt64 and mingw64 trees
                    ;; carry libcrypto-3.dll. Its clangarm64 tree carries
-                   #+(and windows x86-64) "libcrypto-4-x64.dll"
+                   "libcrypto-4-x64.dll"
                    "libcrypto-4.dll"
-                   #+(and windows x86-64) "libcrypto-3-x64.dll"
+                   "libcrypto-3-x64.dll"
                    "libcrypto-3.dll"
-                   #+(and windows x86-64) "libcrypto-1_1-x64.dll"
+                   "libcrypto-1_1-x64.dll"
                    "libcrypto-1_1.dll"
                    "libeay32.dll"))
     ;; Unlike some other systems, OpenBSD linker,
@@ -159,11 +159,11 @@ sudo rm /usr/local/lib/libcrypto.dylib /usr/local/lib/libssl.dylib
 (unless cl+ssl/config::*libssl-override*
   (cffi:define-foreign-library libssl
     (:windows (:or ;; See the Windows comment for librypto above.
-                   #+(and windows x86-64) "libssl-4-x64.dll"
+                   "libssl-4-x64.dll"
                    "libssl-4.dll"
-                   #+(and windows x86-64) "libssl-3-x64.dll"
+                   "libssl-3-x64.dll"
                    "libssl-3.dll"
-                   #+(and windows x86-64) "libssl-1_1-x64.dll"
+                   "libssl-1_1-x64.dll"
                    "libssl-1_1.dll"
                    "libssl32.dll"
                    "ssleay32.dll"))
