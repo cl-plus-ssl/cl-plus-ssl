@@ -257,8 +257,8 @@ otherwise use a Lisp BIO wrapping the TCP Lisp stream.")
   ;; moved buffer).
   ;;
   ;; (ssl-ctx-ctrl handle
-  ;;   +SSL_CTRL_MODE+
-  ;;   +SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER+
+  ;;   +ssl_ctrl_mode+
+  ;;   +ssl_mode_accept_moving_write_buffer+
   ;;   (cffi:null-pointer))
 
   socket)

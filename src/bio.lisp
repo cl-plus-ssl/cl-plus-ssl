@@ -19,24 +19,24 @@
 (defvar *lisp-bio-type*)
 (defvar *bio-lisp-method* nil)
 
-(defconstant +BIO_TYPE_SOURCE_SINK+ #x0400)
-(defconstant +BIO_TYPE_DESCRIPTOR+ #x0100)
+(defconstant +bio_type_source_sink+ #x0400)
+(defconstant +bio_type_descriptor+ #x0100)
 
 (defconstant +bio-type-socket+ (logior 5
-                                       +BIO_TYPE_SOURCE_SINK+
-                                       +BIO_TYPE_DESCRIPTOR+))
+                                       +bio_type_source_sink+
+                                       +bio_type_descriptor+))
 
-(defconstant +BIO_CTRL_EOF+ 2)
-(defconstant +BIO_CTRL_FLUSH+ 11)
+(defconstant +bio_ctrl_eof+ 2)
+(defconstant +bio_ctrl_flush+ 11)
 
-(defconstant +BIO_FLAGS_READ+ 1)
-(defconstant +BIO_FLAGS_WRITE+ 2)
-(defconstant +BIO_FLAGS_IO_SPECIAL+ 4)
-(defconstant +BIO_FLAGS_RWS+ (logior +BIO_FLAGS_READ+
-                                     +BIO_FLAGS_WRITE+
-                                     +BIO_FLAGS_IO_SPECIAL+))
-(defconstant +BIO_FLAGS_SHOULD_RETRY+ 8)
-(defconstant +BIO_FLAGS_IN_EOF+ #x800)
+(defconstant +bio_flags_read+ 1)
+(defconstant +bio_flags_write+ 2)
+(defconstant +bio_flags_io_special+ 4)
+(defconstant +bio_flags_rws+ (logior +bio_flags_read+
+                                     +bio_flags_write+
+                                     +bio_flags_io_special+))
+(defconstant +bio_flags_should_retry+ 8)
+(defconstant +bio_flags_in_eof+ #x800)
 
 (cffi:defcstruct bio-method
   (type :int)
@@ -70,7 +70,7 @@
 
 (defun lisp-bio-type ()
   (or (ignore-errors
-        (logior (bio-new-index) +BIO_TYPE_SOURCE_SINK+))
+        (logior (bio-new-index) +bio_type_source_sink+))
       ;; Old OpenSSL and LibreSSL do not nave BIO_get_new_index,
       ;; in this case fallback to BIO_TYPE_SOCKET.
       ;; fixmy: Maybe that's wrong, but presumably still better than some
@@ -158,13 +158,13 @@
 
 (defun clear-retry-flags (bio)
   (compat-bio-clear-flags bio
-                          +BIO_FLAGS_RWS+
-                          +BIO_FLAGS_SHOULD_RETRY+))
+                          +bio_flags_rws+
+                          +bio_flags_should_retry+))
 
 (defun set-retry-read (bio)
   (compat-bio-set-flags bio
-                        +BIO_FLAGS_READ+
-                        +BIO_FLAGS_SHOULD_RETRY+))
+                        +bio_flags_read+
+                        +bio_flags_should_retry+))
 
 
 ;;; Error handling for all the defcallback's:
@@ -266,12 +266,12 @@
                    (incf i))
               (when (zerop i) (set-retry-read bio)))
           (end-of-file ()
-            (compat-bio-set-flags bio +BIO_FLAGS_IN_EOF+)
+            (compat-bio-set-flags bio +bio_flags_in_eof+)
             ;; now just return the number of bytes read so far
             ))
         ;; Old OpenSSL treats zero as EOF and signals an error:
         ;; "The TLS/SSL connection on handle #<A Foreign Pointer #x7F42DC082880> has been closed (return code: 5)"
-        ;; despite our implementation of (BIO_ctrl ... +BIO_CTRL_EOF+)
+        ;; despite our implementation of (bio_ctrl ... +bio_ctrl_eof+)
         ;; returns false.
         ;; (This was observed on openssl-1.1.0j. And
         ;; on OpenSSL 3 it does not happen).
@@ -301,7 +301,7 @@
                  (setf (cffi:mem-ref buf :unsigned-char i) char)
                  (incf i))
           (end-of-file ()
-            (compat-bio-set-flags bio +BIO_FLAGS_IN_EOF+)))
+            (compat-bio-set-flags bio +bio_flags_in_eof+)))
         (setf (cffi:mem-ref buf :unsigned-char i) 0)
         i)
     (serious-condition (c)
@@ -325,11 +325,11 @@
     ((bio :pointer) (cmd :int) (larg :long) (parg :pointer))
   (declare (ignore larg parg))
   (cond
-    ((eql cmd +BIO_CTRL_EOF+)
-     (if (zerop (compat-bio-test-flags bio +BIO_FLAGS_IN_EOF+))
+    ((eql cmd +bio_ctrl_eof+)
+     (if (zerop (compat-bio-test-flags bio +bio_flags_in_eof+))
          0
          1))
-    ((eql cmd +BIO_CTRL_FLUSH+) 1)
+    ((eql cmd +bio_ctrl_flush+) 1)
     (t
      ;; (warn "lisp-ctrl(~A,~A,~A)" cmd larg parg)
      0)))

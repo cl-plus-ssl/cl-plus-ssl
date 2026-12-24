@@ -215,7 +215,7 @@ we are going to pass them to CFFI:WITH-POINTER-TO-VECTOR-DATA)"))
   * -2 extension occurs more than once.
   |#
   (cffi:with-foreign-object (crit* :int)
-    (let ((result (x509-get-ext-d2i cert +NID-subject-alt-name+ crit* (cffi:null-pointer))))
+    (let ((result (x509-get-ext-d2i cert +nid-subject-alt-name+ crit* (cffi:null-pointer))))
       (if (cffi:null-pointer-p result)
           (let ((crit (cffi:mem-ref crit* :int)))
             (cond
@@ -234,10 +234,10 @@ we are going to pass them to CFFI:WITH-POINTER-TO-VECTOR-DATA)"))
           (flet ((alt-name-to-string (alt-name)
                    (cffi:with-foreign-slots ((type data) alt-name (:struct general-name))
                      (case type
-                       (#. +GEN-IPADD+
+                       (#. +gen-ipadd+
                          (let ((address (asn1-string-bytes-vector data)))
                            (usocket:host-to-hostname address)))
-                       (#. +GEN-DNS+
+                       (#. +gen-dns+
                          (or (try-get-asn1-string-data data '(#. +v-asn1-iastring+))
                              (error "Malformed certificate: possibly NULL in dns-alt-name")))))))
              (let ((altnames-count (sk-general-name-num altnames)))
@@ -252,7 +252,7 @@ we are going to pass them to CFFI:WITH-POINTER-TO-VECTOR-DATA)"))
     (when (cffi:null-pointer-p subject-name)
       (error "X509_get_subject_name returned NULL"))
     (flet ((extract-cn ()
-             (setf i (x509-name-get-index-by-nid subject-name +NID-commonName+ i))
+             (setf i (x509-name-get-index-by-nid subject-name +nid-commonname+ i))
              (when (>= i 0)
                (let* ((entry (x509-name-get-entry subject-name i)))
                  (when (cffi:null-pointer-p entry)

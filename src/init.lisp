@@ -26,7 +26,7 @@
   (declare (ignore ssl export-p))
   (flet ((rsa-key (length)
            (rsa-generate-key length
-                             +RSA_F4+
+                             +rsa_f4+
                              (cffi:null-pointer)
                              (cffi:null-pointer))))
     (cond ((= key-length 512)
@@ -97,12 +97,12 @@ will use this value.")
      (file :pointer) ;; could be (file :string), but we don't use FILE, so avoid the conversion
      (line :int))
   (declare (ignore file line))
-  ;; (assert (logtest mode (logior +CRYPTO-READ+ +CRYPTO-WRITE+)))
+  ;; (assert (logtest mode (logior +crypto-read+ +crypto-write+)))
   (let ((lock (elt *locks* n)))
     (cond
-      ((logtest mode +CRYPTO-LOCK+)
+      ((logtest mode +crypto-lock+)
        (bt:acquire-lock lock))
-      ((logtest mode +CRYPTO-UNLOCK+)
+      ((logtest mode +crypto-unlock+)
        (bt:release-lock lock))
       (t
        (error "fell through")))))

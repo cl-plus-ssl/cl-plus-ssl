@@ -64,7 +64,7 @@
 
 (defun make-context (&key (method nil method-supplied-p)
                           disabled-protocols
-                          (options (list +SSL-OP-ALL+))
+                          (options (list +ssl-op-all+))
                           min-proto-version
                           (session-cache-mode +ssl-sess-cache-server+)
                           (verify-location :default)
@@ -139,8 +139,8 @@ Keyword arguments:
                                   (progn
                                     (unless disabled-protocols
                                       (setf disabled-protocols
-                                            (list +SSL-OP-NO-SSLv2+
-                                                  +SSL-OP-NO-SSLv3+)))
+                                            (list +ssl-op-no-sslv2+
+                                                  +ssl-op-no-sslv3+)))
                                     (funcall (default-ssl-method)))))))
     (when (cffi:null-pointer-p ssl-ctx)
       (error 'ssl-error-initialize :reason "Can't create new SSL-CTX"
