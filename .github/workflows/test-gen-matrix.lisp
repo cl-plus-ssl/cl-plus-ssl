@@ -38,48 +38,49 @@
            (format t "          retry_on_exit_code: 137~%")
            (format t "        if: success() || failure()~%"))))
   (dolist (lib-load-mode '("new" "old"))
-    (dolist (openssl '(
+    (let ((newest-openssl "openssl-4.1.1"))
+      (dolist (openssl (list
 
-                       ;; newest releases
-                       "openssl-4.1.1"
-                       "libressl-4.4.1"
+                         ;; newest releases
+                         newest-openssl
+                         "libressl-4.4.1"
 
-                       ;; oldest releaes
-                       "openssl-0.9.8zh"
-                       "libressl-2.2.7"
+                         ;; oldest releaes
+                         "openssl-0.9.8zh"
+                         "libressl-2.2.7"
 
-                       ;; the rest
-                       "openssl-4.0.4"
-                       "openssl-3.5.10"
-                       "openssl-3.0.22"
-                       "openssl-1.1.1p"
-                       "openssl-1.1.0j"
-                       "openssl-1.0.2q"
-                       "openssl-1.0.0s"
-                       "libressl-4.3.5"
-                       "libressl-3.9.2"
-                       "libressl-3.5.3"
-                       "libressl-3.0.1"
-                       "libressl-2.8.3"
-                       "libressl-2.6.5"
-                       "libressl-2.5.5"
-                       ))
-      (dolist (lisp '("sbcl" "ccl" "abcl"))
-        (flet ((format-test-step-for-lisp (openssl lib-load-mode &optional other-vars)
-                 (if (string= lisp "ccl")
-                     ;; because of https://github.com/Clozure/ccl/issues/85
-                     (format-retrying-test-step lisp openssl lib-load-mode other-vars)
-                     (format-test-step lisp openssl lib-load-mode other-vars))))
-          (unless (and (string= lisp "abcl")
-                       (string= lib-load-mode "old"))
+                         ;; the rest
+                         "openssl-4.0.4"
+                         "openssl-3.5.10"
+                         "openssl-3.0.22"
+                         "openssl-1.1.1p"
+                         "openssl-1.1.0j"
+                         "openssl-1.0.2q"
+                         "openssl-1.0.0s"
+                         "libressl-4.3.5"
+                         "libressl-3.9.2"
+                         "libressl-3.5.3"
+                         "libressl-3.0.1"
+                         "libressl-2.8.3"
+                         "libressl-2.6.5"
+                         "libressl-2.5.5"
+                         ))
+        (dolist (lisp '("sbcl" "ccl" "abcl"))
+          (flet ((format-test-step-for-lisp (openssl lib-load-mode &optional other-vars)
+                   (if (string= lisp "ccl")
+                       ;; because of https://github.com/Clozure/ccl/issues/85
+                       (format-retrying-test-step lisp openssl lib-load-mode other-vars)
+                       (format-test-step lisp openssl lib-load-mode other-vars))))
+            (unless (and (string= lisp "abcl")
+                         (string= lib-load-mode "old"))
 
-            (format-test-step-for-lisp openssl lib-load-mode)
-            (when (and (string= openssl "openssl-4.1.1"))
-              (format-test-step-for-lisp openssl lib-load-mode "KEEP_FASLS=1"))
+              (format-test-step-for-lisp openssl lib-load-mode)
+              (when (and (string= openssl newest-openssl))
+                (format-test-step-for-lisp openssl lib-load-mode "KEEP_FASLS=1"))
 
-            ;; TODO: repeat CCL test on the latest OpenSSL with READTABLE_CASE_INVERT=1
+              ;; TODO: repeat CCL test on the latest OpenSSL with READTABLE_CASE_INVERT=1
 
-            ;; TODO: COVERALLS=true for SBCL on the laest version of OpenSSL and the latest LibreSSL
-            ;;     after this cl-coveralls issue is fixed: https://github.com/fukamachi/cl-coveralls/issues/14
+              ;; TODO: COVERALLS=true for SBCL on the laest version of OpenSSL and the latest LibreSSL
+              ;;     after this cl-coveralls issue is fixed: https://github.com/fukamachi/cl-coveralls/issues/14
 
-            ))))))
+              )))))))
