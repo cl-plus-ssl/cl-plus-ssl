@@ -100,6 +100,16 @@ jobs:
           retry_on: error
           retry_on_exit_code: 137
         if: success() || failure()
+      - uses: nick-fields/retry@v2.8.2
+        name: Run with retries READTABLE_CASE_INVERT=1 LISP=ccl OPENSSL=openssl-4.1.1 BITS=64 LIB_LOAD_MODE=new docker-home/cl-plus-ssl/.github/workflows/test.sh < /dev/null
+        with:
+          command: |
+             READTABLE_CASE_INVERT=1 LISP=ccl OPENSSL=openssl-4.1.1 BITS=64 LIB_LOAD_MODE=new docker-home/cl-plus-ssl/.github/workflows/test.sh < /dev/null
+          timeout_minutes: 3
+          max_attempts: 3
+          retry_on: error
+          retry_on_exit_code: 137
+        if: success() || failure()
       - run: |
            LISP=abcl OPENSSL=openssl-4.1.1 BITS=64 LIB_LOAD_MODE=new docker-home/cl-plus-ssl/.github/workflows/test.sh
         timeout-minutes: 3
@@ -437,6 +447,16 @@ jobs:
         with:
           command: |
              KEEP_FASLS=1 LISP=ccl OPENSSL=openssl-4.1.1 BITS=64 LIB_LOAD_MODE=old docker-home/cl-plus-ssl/.github/workflows/test.sh < /dev/null
+          timeout_minutes: 3
+          max_attempts: 3
+          retry_on: error
+          retry_on_exit_code: 137
+        if: success() || failure()
+      - uses: nick-fields/retry@v2.8.2
+        name: Run with retries READTABLE_CASE_INVERT=1 LISP=ccl OPENSSL=openssl-4.1.1 BITS=64 LIB_LOAD_MODE=old docker-home/cl-plus-ssl/.github/workflows/test.sh < /dev/null
+        with:
+          command: |
+             READTABLE_CASE_INVERT=1 LISP=ccl OPENSSL=openssl-4.1.1 BITS=64 LIB_LOAD_MODE=old docker-home/cl-plus-ssl/.github/workflows/test.sh < /dev/null
           timeout_minutes: 3
           max_attempts: 3
           retry_on: error

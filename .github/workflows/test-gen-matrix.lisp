@@ -75,10 +75,11 @@
                          (string= lib-load-mode "old"))
 
               (format-test-step-for-lisp openssl lib-load-mode)
-              (when (and (string= openssl newest-openssl))
+              (when (string= openssl newest-openssl)
                 (format-test-step-for-lisp openssl lib-load-mode "KEEP_FASLS=1"))
-
-              ;; TODO: repeat CCL test on the latest OpenSSL with READTABLE_CASE_INVERT=1
+              (when (and (string= lisp "ccl")
+                         (string= openssl newest-openssl))
+                (format-test-step-for-lisp openssl lib-load-mode "READTABLE_CASE_INVERT=1"))
 
               ;; TODO: COVERALLS=true for SBCL on the laest version of OpenSSL and the latest LibreSSL
               ;;     after this cl-coveralls issue is fixed: https://github.com/fukamachi/cl-coveralls/issues/14
