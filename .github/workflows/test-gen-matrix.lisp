@@ -39,19 +39,25 @@
            (format t "        if: success() || failure()~%"))))
   (dolist (lib-load-mode '("new" "old"))
     (dolist (openssl '(
+
                        ;; newest releases
-                       "openssl-3.0.22"
-                       "openssl-1.1.1p"
-                       "libressl-3.5.3"
+                       "openssl-4.1.1"
+                       "libressl-4.4.1"
 
                        ;; oldest releaes
                        "openssl-0.9.8zh"
                        "libressl-2.2.7"
 
                        ;; the rest
+                       "openssl-4.0.4"
+                       "openssl-3.5.10"
+                       "openssl-3.0.22"
+                       "openssl-1.1.1p"
                        "openssl-1.1.0j"
                        "openssl-1.0.2q"
                        "openssl-1.0.0s"
+                       "libressl-4.3.5"
+                       "libressl-3.9.2"
                        "libressl-3.5.3"
                        "libressl-3.0.1"
                        "libressl-2.8.3"
@@ -68,7 +74,7 @@
                        (string= lib-load-mode "old"))
 
             (format-test-step-for-lisp openssl lib-load-mode)
-            (when (and (string= openssl "openssl-3.0.4"))
+            (when (and (string= openssl "openssl-4.1.1"))
               (format-test-step-for-lisp openssl lib-load-mode "KEEP_FASLS=1"))
 
             ;; TODO: repeat CCL test on the latest OpenSSL with READTABLE_CASE_INVERT=1
