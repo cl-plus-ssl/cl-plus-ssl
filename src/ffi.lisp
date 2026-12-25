@@ -331,9 +331,30 @@ Note: the _really_ old formats (<= 0.9.4) are not supported."
   ;; OpenSSL_version_num() always returning 0x020000000,
   ;; where 2 is the major version number.
   ;; http://man.openbsd.org/OPENSSL_VERSION_NUMBER.3
+  ;;
   ;; And OpenSSL will never use the major version 2:
   ;; "This document outlines the design of OpenSSL 3.0, the next version of OpenSSL after 1.1.1"
   ;; https://www.openssl.org/docs/OpenSSL300Design.html
+  ;;
+  ;; Note, LibreSSL started to return version number 2 in
+  ;; the release 2.0.1 from July 14, 2014.
+  ;; Releases 2.0.0 and older return version number in the
+  ;; format of OpenSSL, for example 0x1000107f (OpenSSL 1.0.1g)
+  ;;
+  ;; But we treat those old LibreSSL as OpenSSL - we don't know
+  ;; of any relevant API differences.
+  ;;
+  ;; Specifically, the commit 1c35f29 from Jul 11, 2014
+  ;; changed the LibreSSL version number to 2:
+  ;; https://github.com/openbsd/src/commit/1c35f29c80bef86ff2e852766b581c985faf36e2
+  ;;
+  ;; We don't distinguish between LibreSSL releases,
+  ;; as LibreSSL seems to mostly maintain stable API / ABI.
+  ;; If we every need to diffirentiate between LibreSSL
+  ;; releases, the only way seems to be to call
+  ;;     char * OpenSSL_version(int type)
+  ;; passing type == OPENSSL_VERSION == 0.
+  ;; It returns a constant string like "LibreSSL 4.4.0".
   (= #x20000000 (compat-openssl-version)))
 
 (define-ssl-function ("SSL_get_version" ssl-get-version)
@@ -563,10 +584,19 @@ Note: the _really_ old formats (<= 0.9.4) are not supported."
     ("ERR_get_next_error_library" err-get-next-error-library)
   :int)
 
+;; removed from LibreSSl in LibreSSL 4.0.0, released October 15, 2024
 #-cffi-sys::no-foreign-funcall ; vararg functions require foreign-funcall
 (define-crypto-function ("ERR_add_error_data" err-add-error-data)
   :void
   (num :int)
+  &rest)
+
+;; LibreSSL way of adding error data
+#-cffi-sys::no-foreign-funcall ; vararg functions require foreign-funcall
+(define-crypto-function-ex (:since "2.0.0" :vanished "3.0.0") ; LibreSSL versin number is always 2
+    ("ERR_asprintf_error_data" err-asprintf-error-data)
+  :void
+  (format :string)
   &rest)
 
 ;; Is that a new function in 3.0.0 or existed before?

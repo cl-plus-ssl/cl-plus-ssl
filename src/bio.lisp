@@ -211,31 +211,34 @@
 
 (defun put-to-openssl-error-queue (condition)
   (handler-case
-      (let ((err-msg (format nil
-                             "Unexpected serious-condition ~A in the Lisp BIO: ~A"
-                             (type-of condition)
-                             condition)))
-        (if (openssl-is-at-least 3 0)
-            (progn
-              (err-new)
-              (err-set-debug *file-name* 0 (cffi:null-pointer))
-              #-cffi-sys::no-foreign-funcall ; because err-set-error
-                                        ; is a vararg function
-              (err-set-error *lib-num-for-errors*
-                             +err_r_internal_error+
-                             "%s"
-                             :string err-msg))
-            (progn
-              (err-put-error *lib-num-for-errors*
-                             0
-                             +err_r_internal_error+
-                             *file-name*
-                             0)
-              #-cffi-sys::no-foreign-funcall ; because err-add-error-data
-                                        ; is a vararg function
-              (err-add-error-data 1
-                                  :string
-                                  err-msg))))
+      (let* ((err-msg (format nil
+                              "Unexpected serious-condition ~A in the Lisp BIO: ~A"
+                              (type-of condition)
+                              condition)))
+        (cond ((openssl-is-at-least 3 0)
+               (err-new)
+               (err-set-debug *file-name* 0 (cffi:null-pointer))
+               ;; err-set-error needs foreign-funcall as a vararg function
+               #-cffi-sys::no-foreign-funcall
+               (err-set-error *lib-num-for-errors*
+                              +err_r_internal_error+
+                              "%s"
+                              :string err-msg))
+              (t
+               (err-put-error *lib-num-for-errors*
+                              0
+                              +err_r_internal_error+
+                              *file-name*
+                              0)
+               (cond
+                 ((libresslp)
+                  ;; err-asprintf-error-data needs foreign-funcall as a vararg function
+                  #-cffi-sys::no-foreign-funcall
+                  (err-asprintf-error-data "%s" :string err-msg))
+                 (t
+                  ;; err-add-error-data needs foreign-funcall as a vararg function
+                  #-cffi-sys::no-foreign-funcall
+                  (err-add-error-data 1 :string err-msg))))))
     (serious-condition (c)
       (warn "~A when saving Lisp BIO error to OpenSSL error queue: ~A"
             (type-of c) c))))
